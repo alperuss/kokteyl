@@ -88,7 +88,7 @@ const setCiz=()=>{$('kit').innerHTML=KIT.map(s=>`<li class="alan" style="--c:${s
 
 /* ───────── Alışveriş ───────── */
 const A=window.ALISVERIS,U=A.U,c2=x=>Array.isArray(x)?y(...x):x,OK='<svg class="ok" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';
-let liste=depo.al('kokteyl-liste',{});if(!liste||typeof liste!='object'||Array.isArray(liste))liste={};for(const i in liste)if(!U[i]||!Array.isArray(liste[i]?.k))delete liste[i];
+let liste=depo.al('kokteyl-liste',{});if(!liste||typeof liste!='object'||Array.isArray(liste))liste={};for(const i in liste){const x=liste[i];if(Object.hasOwn(U,i)&&Array.isArray(x?.k)&&(x.k=K.filter(k=>x.k.includes(k.id)).map(k=>k.id)).length)x.ok=!!x.ok;else delete liste[i]}
 /* bir tarifin alınacakları: malzemeler, süsler ve buz; evde yapılanın malzemesi de eklenir */
 const alinacak=k=>[...new Set([...k.mal.map(m=>A.ES[m[0]]),...(A.SUS[k.id]||[]),'buz'].filter(Boolean).flatMap(i=>[i,...(A.EV[i]||[])]))];
 const turAd=i=>c2(A.TUR.find(t=>t.id==U[i].tur).ad);
@@ -110,13 +110,15 @@ const alisCiz=()=>{listeCiz();const sise=new Set;
  $('kurallar').innerHTML=A.KURAL.map(x=>`<li>${c2(x)}</li>`).join('');
  $('rehber').innerHTML=grupla(Object.keys(U)).map(([t,I])=>`<h3>${c2(t.ad)}</h3><ul class="mal">${I.map(i=>`<li><details><summary><span>${c2(U[i].ad)}</span>${U[i].zor?`<em>${y('Zor bulunur','Hard to find')}</em>`:''}${OK}</summary>${bilgi(i)}</details></li>`).join('')}</ul>`).join('')};
 $('alis').onclick=e=>{const q=a=>e.target.closest(`[data-${a}]`);let b;
- if(b=q('sil')){delete liste[b.dataset.sil];kaydet();alisCiz();($('listem').querySelector('[data-sil]')||$('alis').querySelector('h1')).focus({preventScroll:true})}
+ if(b=q('sil')){const n=[...$('listem').querySelectorAll('[data-sil]')].indexOf(b);delete liste[b.dataset.sil];kaydet();alisCiz();const L=$('listem').querySelectorAll('[data-sil]');(L[Math.min(n,L.length-1)]||$('alis').querySelector('h1')).focus({preventScroll:true})}
  else if(b=q('ilk')){const n=+b.dataset.ilk,y0=b.getBoundingClientRect().top;ekle(A.ILK[n].k.map(i=>K.find(k=>k.id==i)));alisCiz();const c=$('ilk').children[n];scrollBy(0,c.querySelector('[data-ilk]').getBoundingClientRect().top-y0);c.querySelector('a').focus({preventScroll:true})}
- else if(e.target.closest('#bosalt')){liste={};kaydet();alisCiz();$('alis').querySelector('h1').focus({preventScroll:true})}
+ /* yanlış dokunuş listeyi silmesin: ikinci dokunuş onaylar */
+ else if(b=e.target.closest('#bosalt')){if(!b.dataset.emin){b.dataset.emin=1;b.textContent=y('Emin misin? Boşalt','Sure? Clear it');return}liste={};kaydet();alisCiz();$('alis').querySelector('h1').focus({preventScroll:true});scrollTo(0,0)}
  else if(e.target.closest('#paylas'))paylas()};
 $('alis').onchange=e=>{const i=e.target.dataset.al;if(i&&liste[i]){liste[i].ok=e.target.checked;kaydet();$('listem').querySelector('.note').textContent=kaldi()}};
-const paylas=async()=>{const m=y('Kokteyl alışverişi','Cocktail shopping')+'\n'+grupla(Object.keys(liste).filter(i=>!liste[i].ok)).map(([t,I])=>`\n${c2(t.ad)}\n`+I.map(i=>`- ${c2(U[i].ad)}${etiket(i)?` (${etiket(i)})`:''}`).join('\n')).join('\n');
- try{if(navigator.share){await navigator.share({text:m});return}throw 0}catch(h){if(h?.name=='AbortError')return;try{await navigator.clipboard.writeText(m);$('payNot').textContent=y('Liste kopyalandı. İstediğin yere yapıştırabilirsin.','List copied. Paste it wherever you like.')}catch{$('payNot').textContent=y('Bu ekranda paylaşım kapalı. Ekran görüntüsü alabilirsin.','Sharing is off on this screen. You can take a screenshot instead.')}}};
+const paylas=async()=>{const kalan=Object.keys(liste).filter(i=>!liste[i].ok);if(!kalan.length){$('payNot').textContent=y('Paylaşacak bir şey kalmadı, hepsi işaretli.','Nothing left to share, everything is ticked.');return}
+ const m=y('Kokteyl alışverişi','Cocktail shopping')+'\n'+grupla(kalan).map(([t,I])=>`\n${c2(t.ad)}\n`+I.map(i=>`- ${c2(U[i].ad)}${etiket(i)?` (${etiket(i)})`:''}`).join('\n')).join('\n');
+ try{if(navigator.share){await navigator.share({text:m});return}throw 0}catch(h){if(h?.name=='AbortError')return;try{try{await navigator.clipboard.writeText(m)}catch{const a=document.createElement('textarea');a.value=m;a.style='position:fixed;top:0;opacity:0';document.body.append(a);a.select();const oldu=document.execCommand('copy');a.remove();$('paylas').focus({preventScroll:true});if(!oldu)throw 0}$('payNot').textContent=y('Liste kopyalandı. İstediğin yere yapıştırabilirsin.','List copied. Paste it wherever you like.')}catch{$('payNot').textContent=y('Bu ekranda paylaşım kapalı. Ekran görüntüsü alabilirsin.','Sharing is off on this screen. You can take a screenshot instead.')}}};
 
 /* ───────── Tarif ───────── */
 let S=null,ipucuS=0;const YAN=matchMedia('(min-width:900px),(orientation:landscape) and (max-height:520px)');
@@ -168,9 +170,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)uyanik(
 
 /* ───────── Gezinme ───────── */
 /* Her geçmiş kaydı hangi bölümden açıldığını tutar; geri oku yeni kayıt eklemek yerine gerçekten geri gider. */
-let yer={},simdi='',son='',BAS={},acan='',iter=false,boy=history.length;try{history.scrollRestoration='manual'}catch{}
+let ilkY=0,yer={},simdi='',son='',BAS={},acan='',iter=false,boy=history.length;try{history.scrollRestoration='manual'}catch{}
 const git=()=>{const h=location.hash.slice(1),k=K.find(x=>x.id==h),v=k?'detay':h=='favoriler'?'fav':h=='shaker-seti'?'set':h=='alisveris'?'alis':'ana',once=simdi;
- if(once&&once!='detay'&&once!=v)yer[once]=scrollY;
+ if(once&&once!='detay'&&once!=v){yer[once]=scrollY;if(once=='alis')ilkY=$('ilk').offsetTop}
  if(history.length>boy)iter=true;boy=history.length;
  let kayit=history.state;const geri=kayit?.acan!=null;if(kayit?.acan==null){kayit={acan:v=='detay'&&once=='detay'?acan:once};try{history.replaceState(kayit,'')}catch{kayit={acan:''}}}acan=kayit.acan;
  for(const m of['ana','fav','alis','set','detay'])$(m).hidden=m!=v;
@@ -180,7 +182,7 @@ const git=()=>{const h=location.hash.slice(1),k=K.find(x=>x.id==h),v=k?'detay':h
  tema(k?k.c:v=='ana'?VIT[vi].c:'#22102a');
  if(k){const b=BAS.id==k.id;const[g,ga]={fav:['#favoriler',y('Favorilere dön','Back to favourites')],alis:['#alisveris',y('Alışverişe dön','Back to shopping')]}[acan]||['#kokteyller',y('Kokteyllere dön','Back to cocktails')];$('geriDon').href=g;$('geriDon').setAttribute('aria-label',ga);son=k.id;ac(k,b?BAS.i|0:0,!b);scrollTo(0,0);if(once)$('ad').focus({preventScroll:true})}
  else if(v=='ana'){if(once!='ana'){suzgec();vitrin();scrollTo(0,once&&yer.ana||0);if(once=='detay')document.querySelector(`#duvar a[href="#${son}"]`)?.focus({preventScroll:true})}else if(h=='kokteyller')scrollTo({top:0,behavior:RM.matches?'auto':'smooth'})}
- else{oyn.sus();if(v=='fav')favCiz();if(v=='alis')alisCiz();scrollTo(0,once=='detay'&&geri&&yer[v]||0);if(once)$(v).querySelector('h1').focus({preventScroll:true})}
+ else{oyn.sus();if(v=='fav')favCiz();if(v=='alis')alisCiz();scrollTo(0,geri&&yer[v]?yer[v]+(v=='alis'&&yer.alis>ilkY-300?$('ilk').offsetTop-ilkY:0):0);if(once)$(v).querySelector('h1').focus({preventScroll:true})}
  simdi=v;BAS={};serit()};
 const serit=()=>$('serit').classList.toggle('acik',simdi!='ana'&&simdi!='detay'||scrollY>(simdi=='ana'?$('vitrin'):$('sahne')).offsetHeight-50);addEventListener('scroll',serit,{passive:true});
 $('geriDon').onclick=e=>{if(acan&&iter){e.preventDefault();history.back()}};

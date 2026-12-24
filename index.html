@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kokteyl tarifleri</title>
+<meta name="claude:search" content="Türkçe ve İngilizce, 3D animasyonlu kokteyl tarifleri uygulaması; telefonda kullanmak için tasarlandı. 24 klasik kokteylin ölçülerini ve yapılışını 3D sahnede adım adım gösterir: ölçme, buz, shaker’da sallama, süzme, süsleme. Yönteme, içkiye ya da malzemeye göre aranır, favorilere eklenir, kişi sayısına göre ölçü hesaplar, shaker setini tanıtır. Vancouver’da malzemelerin nereden alınacağını anlatır, alışveriş listesi tutar. Diğer adları: kokteyl kitabı, barmen rehberi, cocktail recipes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d2402d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kokteyl">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" type="image/png" href="ikon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<main id="ana">
+  <header class="vitrin alan" id="vitrin">
+    <button class="dil" id="dil" type="button" lang="en" data-kisa="EN">English</button>
+    <div class="vic">
+      <div class="yazi">
+        <h1 data-en="Cocktail recipes">Kokteyl tarifleri</h1>
+        <p><span id="sayi">24</span> <span data-en="classic cocktails. Watch how each one is made, then follow the same steps.">klasik kokteyl. Nasıl yapıldığını izle, aynı adımlarla kendin yap.</span></p>
+      </div>
+      <div class="ev" id="evAna"></div>
+      <div class="simdi">
+        <div><b id="vAd">Margarita</b><span id="vAdim"></span></div>
+        <button class="yuv cam" id="vDur" type="button" aria-label="Animasyonu duraklat"></button>
+        <a class="btn" id="vGit" href="#margarita" data-en="Open recipe">Tarifi aç</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="ic suz" aria-label="Kokteyl bul" data-en-ad="Find a cocktail">
+    <label class="find"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13.2 13.2 18 18"/></svg>
+      <input id="ara" type="search" placeholder="Kokteyl ya da malzeme ara" aria-label="Kokteyl ya da malzeme ara" data-en-yer="Search cocktails or ingredients" data-en-ad="Search cocktails or ingredients" autocomplete="off" enterkeyhint="search"></label>
+    <div class="yon" id="yontem" role="group" aria-label="Yapılış yöntemi" data-en-ad="Method"></div>
+    <div class="cip" id="baz" role="group" aria-label="Ana içki" data-en-ad="Main spirit"></div>
+    <p class="kural" id="kural" aria-live="polite"></p>
+  </section>
+  <section class="ic" aria-label="Kokteyller" data-en-ad="Cocktails">
+    <ul class="duvar" id="duvar"></ul>
+    <div class="bosluk" id="yok" hidden><h2 data-en="No matching cocktails">Uyan kokteyl yok</h2><p data-en="Try a shorter word or clear the filters.">Daha kısa yaz ya da filtreleri kaldır.</p><button class="btn koyu" id="temizle" type="button" data-en="Clear filters">Filtreleri kaldır</button></div>
+  </section>
+  <footer class="ic dip">
+    <p data-en="Amounts follow the International Bartenders Association (IBA) recipes as listed on English Wikipedia. Where no exact amount is given for soda, cola or espresso, a usual amount is used. The Gin &amp; Tonic has no IBA recipe. The egg white in the Whiskey Sour is optional. Alcohol content is approximate and includes melted ice.">Ölçüler, İngilizce Vikipedi’de yer alan Uluslararası Barmenler Birliği (IBA) tariflerine göredir. Tam miktarı verilmeyen soda, kola ve espresso için olağan ölçüler yazıldı. Cin toniğin IBA tarifi yoktur. Whiskey Sour’daki yumurta akı ek seçenektir. Alkol oranı, eriyen buz da hesaba katılarak yaklaşık verilir.</p>
+    <p data-en="Not for anyone under 19. Don’t drink and drive.">19 yaşından küçükler için değildir. İçtiysen araç kullanma.</p>
+  </footer>
+</main>
+
+<main id="fav" class="ic sayfa" hidden>
+  <h1 tabindex="-1" data-en="Favourites">Favoriler</h1>
+  <ul class="duvar" id="favDuvar"></ul>
+  <div class="bosluk" id="favYok"><h2 data-en="No favourites yet">Henüz favorin yok</h2><p data-en="Open a recipe and tap the heart at the top right; it will show up here.">Bir tarifi açıp sağ üstteki kalbe dokun; burada birikir.</p><a class="btn koyu" href="#kokteyller" data-en="Browse cocktails">Kokteyllere bak</a></div>
+</main>
+
+<main id="alis" class="ic sayfa" hidden>
+  <h1 tabindex="-1" data-en="Shopping">Alışveriş</h1>
+  <section id="listem" aria-labelledby="lb"></section>
+  <h2 data-en="Buying for the first time?">İlk kez alıyorsan</h2>
+  <p class="giris" data-en="Don’t buy everything at once. Go in this order and each step adds more cocktails you can make.">Hepsini birden alma. Şu sırayla gidersen her adımda yapabildiğin kokteyl artar.</p>
+  <ol class="ilk" id="ilk"></ol>
+  <h2 data-en="Buying alcohol in Vancouver">Vancouver’da alkol alırken</h2>
+  <ul class="kurallar" id="kurallar"></ul>
+  <p class="note" data-en="Collected from the web in December 2026. Brands are examples; what’s on the shelf can change.">Bilgiler Aralık 2026’da internetten derlendi. Markalar örnektir, raftakiler değişebilir.</p>
+  <h2 data-en="Ingredient guide">Malzeme rehberi</h2>
+  <p class="giris" data-en="Tap to see what it is, where it’s sold and what to look for on the label.">Ne olduğunu, nerede satıldığını ve etikette ne aradığını görmek için dokun.</p>
+  <div id="rehber"></div>
+</main>
+
+<main id="set" class="ic sayfa" hidden>
+  <h1 tabindex="-1" data-en="Shaker set">Shaker seti</h1>
+  <p class="giris" data-en="You don’t need all of it. Start with the shaker and jigger; the rest has a stand-in at home.">Hepsini almak zorunda değilsin. Shaker ve ölçek ile başla; gerisinin evde bir karşılığı var.</p>
+  <ul class="kit" id="kit"></ul>
+  <h2 data-en="When to shake, when to stir?">Ne zaman sallanır, ne zaman karıştırılır?</h2>
+  <ul class="ne" id="ne"></ul>
+</main>
+
+<main id="detay" hidden><article class="det">
+  <div class="sol">
+    <section class="sahne alan" id="sahne" aria-label="Yapılış animasyonu" data-en-ad="Animation of the steps">
+      <div class="ust"><a class="yuv cam" href="#kokteyller" id="geriDon" aria-label="Kokteyllere dön"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></a>
+        <b id="ustAd" aria-hidden="true"></b>
+        <button class="yuv cam" id="kalp" type="button" aria-pressed="false" aria-label="Favori" data-en-ad="Favourite"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.300S3.500 15.200 3.500 9.200A4.700 4.700 0 0 1 12 6.400a4.700 4.700 0 0 1 8.500 2.800c0 6-8.500 11.100-8.500 11.100Z"/></svg></button></div>
+      <div class="ev" id="evDet"><div class="etk" aria-hidden="true"></div></div>
+      <span class="ipucu" id="ipucu" hidden data-en="Drag to rotate">Çevirmek için sürükle</span>
+    </section>
+    <section class="pan" aria-label="Şimdiki adım" data-en-ad="Current step">
+      <div class="seg" id="seg" aria-hidden="true"></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="ayar" id="ayar"><button type="button" id="tekrar"></button><button type="button" id="hiz"></button></div>
+      <div class="ctl"><button class="yuv" id="geri" type="button" aria-label="Önceki adım" data-en-ad="Previous step"></button><button class="btn acik" id="oynat" type="button"></button><button class="btn koyu" id="ileri" type="button"></button></div>
+    </section>
+  </div>
+  <div class="metin" id="metin"></div>
+</article></main>
+
+<div class="serit" id="serit" aria-hidden="true"></div>
+<nav class="alt" id="alt" aria-label="Bölümler" data-en-ad="Sections">
+  <a href="#kokteyller" data-v="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-8 9ZM12 14v6M8 20.500h8M7.500 9h9"/></svg><span data-en="Cocktails">Kokteyller</span></a>
+  <a href="#alisveris" data-v="alis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.500h14l-1.200 12H6.200ZM8.500 8.500V7a3.500 3.500 0 0 1 7 0v1.500"/></svg><span data-en="Shopping">Alışveriş</span><em id="adet" hidden></em></a>
+  <a href="#favoriler" data-v="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.300S3.500 15.200 3.500 9.200A4.700 4.700 0 0 1 12 6.400a4.700 4.700 0 0 1 8.500 2.800c0 6-8.500 11.100-8.500 11.100Z"/></svg><span data-en="Favourites">Favoriler</span></a>
+  <a href="#shaker-seti" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 2.500h5l.5 3.500H9ZM9 6 6 9.500h12L15 6M6.500 9.500 8 21.500h8l1.500-12"/></svg><span data-en="Shaker set">Shaker seti</span></a>
+</nav>
+
+<script src="tarifler.js"></script>
+<script src="ingilizce.js"></script>
+<script src="alisveris.js"></script>
+<script src="three.min.js"></script>
+<script src="sahne.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>

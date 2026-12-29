@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kokteyl tarifleri</title>
-<meta name="claude:search" content="Türkçe ve İngilizce, 3D animasyonlu kokteyl tarifleri uygulaması; telefonda kullanmak için tasarlandı. 24 klasik kokteylin ölçülerini ve yapılışını 3D sahnede adım adım gösterir: ölçme, buz, shaker’da sallama, süzme, süsleme. Yönteme, içkiye ya da malzemeye göre aranır, favorilere eklenir, kişi sayısına göre ölçü hesaplar, shaker setini tanıtır. Vancouver’da malzemelerin nereden alınacağını anlatır, alışveriş listesi tutar. Diğer adları: kokteyl kitabı, barmen rehberi, cocktail recipes.">
+<meta name="claude:search" content="Türkçe ve İngilizce, 3D animasyonlu kokteyl tarifleri uygulaması; telefonda kullanmak için tasarlandı. 57 kokteylin ölçülerini ve yapılışını 3D sahnede adım adım gösterir: ölçme, buz, shaker’da sallama, süzme, süsleme. Yönteme, içkiye ya da malzemeye göre aranır, favorilere eklenir, kişi sayısına göre ölçü hesaplar, shaker setini tanıtır. Vancouver’da malzemelerin nereden alınacağını anlatır, alışveriş listesi tutar. Diğer adları: kokteyl kitabı, barmen rehberi, cocktail recipes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d2402d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,7 +26,7 @@
     <div class="vic">
       <div class="yazi">
         <h1 data-en="Cocktail recipes">Kokteyl tarifleri</h1>
-        <p><span id="sayi">24</span> <span data-en="classic cocktails. Watch how each one is made, then follow the same steps.">klasik kokteyl. Nasıl yapıldığını izle, aynı adımlarla kendin yap.</span></p>
+        <p><span id="sayi">57</span> <span data-en="cocktails. Watch how each one is made, then follow the same steps.">kokteyl. Nasıl yapıldığını izle, aynı adımlarla kendin yap.</span></p>
       </div>
       <div class="ev" id="evAna"></div>
       <div class="simdi">
@@ -49,7 +49,7 @@
     <div class="bosluk" id="yok" hidden><h2 data-en="No matching cocktails">Uyan kokteyl yok</h2><p data-en="Try a shorter word or clear the filters.">Daha kısa yaz ya da filtreleri kaldır.</p><button class="btn koyu" id="temizle" type="button" data-en="Clear filters">Filtreleri kaldır</button></div>
   </section>
   <footer class="ic dip">
-    <p data-en="Amounts follow the International Bartenders Association (IBA) recipes as listed on English Wikipedia. Where no exact amount is given for soda, cola or espresso, a usual amount is used. The Gin &amp; Tonic has no IBA recipe. The egg white in the Whiskey Sour is optional. Alcohol content is approximate and includes melted ice.">Ölçüler, İngilizce Vikipedi’de yer alan Uluslararası Barmenler Birliği (IBA) tariflerine göredir. Tam miktarı verilmeyen soda, kola ve espresso için olağan ölçüler yazıldı. Cin toniğin IBA tarifi yoktur. Whiskey Sour’daki yumurta akı ek seçenektir. Alkol oranı, eriyen buz da hesaba katılarak yaklaşık verilir.</p>
+    <p data-en="Recipes don’t rely on one source: for each cocktail we compared many sources and used the most common amounts. Each recipe page shows how many. The order on this page comes from several popularity lists. Alcohol content is approximate and includes melted ice.">Tarifler tek kaynağa dayanmaz: her kokteyl için birçok kaynak karşılaştırıldı, en çok kullanılan ölçü alındı. Kaç kaynağa bakıldığı tarifin içinde yazar. Bu sayfadaki sıra, birkaç ayrı popülerlik listesinden çıkarıldı. Alkol oranı, eriyen buz da hesaba katılarak yaklaşık verilir.</p>
     <p data-en="Not for anyone under 19. Don’t drink and drive.">19 yaşından küçükler için değildir. İçtiysen araç kullanma.</p>
   </footer>
 </main>
@@ -115,5 +115,14 @@
 <script src="three.min.js"></script>
 <script src="sahne.js"></script>
 <script src="uygulama.js"></script>
+<script>
+/* Güncelleme yavaş bağlantıda inerken eski ve yeni dosyalar karışabilir. Her dosya sürümünü PARCA'ya yazar; sayılar
+   tutmazsa ya da bir dosya hata verdiyse hepsi ağdan tazelenir ve sayfa bir kez kendini yeniler. GitHub Pages dosyaları
+   10 dakika tarayıcı önbelleğinde tuttuğu için düz yenileme yetmez. */
+(function(){try{var P=self.PARCA||[],a='kokteyl-yenile';
+if(P.length===5&&P.every(function(x){return x===4})){sessionStorage.removeItem(a);return}
+if(sessionStorage.getItem(a))return;sessionStorage.setItem(a,'1');
+Promise.all(['./','index.html','stil.css','tarifler.js','ingilizce.js','alisveris.js','sahne.js','uygulama.js'].map(function(f){return fetch(f,{cache:'reload'})}).concat(new Promise(function(r){setTimeout(r,3500)}))).then(function(){location.reload()},function(){try{sessionStorage.removeItem(a)}catch(e){}})}catch(e){}})();
+</script>
 </body>
 </html>

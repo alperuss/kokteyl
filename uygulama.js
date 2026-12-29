@@ -56,17 +56,17 @@ const oyn=(()=>{
 /* ───────── Liste ───────── */
 /* aramada kelime başı eşleşir: “cin” yazınca “için” çıkmasın */
 /* iki dilin kelimeleri de aranır: “lime” ile “misket limonu” aynı tarifleri bulur */
-for(const e of[false,true]){DIL.sec(e);K.forEach(k=>k.ara=(k.ara||' ')+nrm([k.ad,k.baz.map(DIL.baz).join(' '),k.baz.includes('Viski')?'whiskey':'',YON[k.y][0],...k.mal.map(m=>DIL.mal(m[0])),k.yan||''].join(' ')).replace(/[^a-z0-9]+/g,' ')+' ')}
+for(const e of[false,true]){DIL.sec(e);K.forEach(k=>k.ara=(k.ara||' ')+nrm([k.ad,k.ad.replace(/[’'-]/g,''),k.baz.map(DIL.baz).join(' '),k.baz.includes('Viski')?'whiskey':'',k.ana?.join(' ')||'',YON[k.y][0],...k.mal.map(m=>DIL.mal(m[0])),k.yan||''].join(' ')).replace(/[^a-z0-9]+/g,' ')+' ')}
 DIL.sec(depo.al('kokteyl-dil','tr')=='en');
-const anaIcki=k=>k.baz.length>1?y('beş içki','five spirits'):k.baz[0]!='Diğer'?kucuk(DIL.baz(k.baz[0])):{'aperol-spritz':'Aperol',sidecar:y('konyak','cognac'),caipirinha:'cachaça'}[k.id];
+const anaIcki=k=>k.ana?y(...k.ana):kucuk(DIL.baz(k.baz[0]));
 const kart=k=>`<li data-id="${k.id}"><a class="kart alan" style="--c:${k.c}" href="#${k.id}"><img src="gorsel/${k.id}.webp" alt="" width="400" height="432" loading="lazy" decoding="async">${favori.includes(k.id)?`<i role="img" aria-label="${y('favori','favourite')}">${I.kalp}</i>`:''}<div><b>${k.ad}</b><span>${YON[k.y][0]}, ${anaIcki(k)}</span></div></a></li>`;
 const filtreCiz=()=>{$('yontem').innerHTML=[['',y('Hepsi','All'),'tequila-sunrise'],['shaker',YON.shaker[0],'alet-shaker'],['karistir',YON.karistir[0],'alet-mix'],['bardak',YON.bardak[0],'negroni']].map(([v,a,g])=>`<button type="button" data-y="${v}" aria-pressed="false"><img src="gorsel/${g}.webp" alt="" width="44" height="44"><span>${a}<small>${K.filter(k=>!v||k.y==v).length} ${y('tarif','recipes')}</small></span></button>`).join('');
  $('baz').innerHTML=BAZ.map(b=>`<button type="button" data-b="${b}" aria-pressed="false">${DIL.baz(b)}</button>`).join('');
  $('sayi').textContent=K.length};
-const suzgec=()=>{const w=nrm(D.q).split(/[^a-z0-9]+/).filter(Boolean),L=K.filter(k=>(!D.y||k.y==D.y)&&(!D.b||k.baz.includes(D.b))&&w.every(x=>k.ara.includes(' '+x)));
+const suzgec=()=>{const w=nrm(D.q).split(/[^a-z0-9]+/).filter(Boolean),L=K.filter(k=>(!D.y||k.y==D.y)&&(!D.b||k.baz.includes(D.b))&&w.every(x=>k.ara.includes(' '+x+(x=='cin'||x=='gin'?' ':''))));
  $('duvar').innerHTML=L.map(kart).join('');$('yok').hidden=L.length>0;$('duvar').hidden=!L.length;
  document.querySelectorAll('[data-y]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y==D.y));document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b==D.b));
- $('kural').textContent=[D.y?YON[D.y][1]:'',D.y||D.b||w.length?`${L.length} ${y('tarif',L.length>1?'recipes':'recipe')}.`:''].filter(Boolean).join(' ')};
+ $('kural').textContent=[D.y?YON[D.y][1]:'',D.y||D.b||w.length?`${L.length} ${y('tarif',L.length>1?'recipes':'recipe')}.`:y('En çok sevilenler başta.','Most popular first.')].filter(Boolean).join(' ')};
 const favCiz=()=>{const L=favori.map(i=>K.find(k=>k.id==i)).filter(Boolean);$('favDuvar').innerHTML=L.map(kart).join('');$('favDuvar').hidden=!L.length;$('favYok').hidden=L.length>0};
 $('yontem').onclick=e=>{const b=e.target.closest('[data-y]');if(b){D.y=b.dataset.y;suzgec()}};
 $('baz').onclick=e=>{const b=e.target.closest('[data-b]');if(b){D.b=D.b==b.dataset.b?'':b.dataset.b;suzgec()}};
@@ -90,7 +90,7 @@ const setCiz=()=>{$('kit').innerHTML=KIT.map(s=>`<li class="alan" style="--c:${s
 const A=window.ALISVERIS,U=A.U,c2=x=>Array.isArray(x)?y(...x):x,OK='<svg class="ok" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';
 let liste=depo.al('kokteyl-liste',{});if(!liste||typeof liste!='object'||Array.isArray(liste))liste={};for(const i in liste){const x=liste[i];if(Object.hasOwn(U,i)&&Array.isArray(x?.k)&&(x.k=K.filter(k=>x.k.includes(k.id)).map(k=>k.id)).length)x.ok=!!x.ok;else delete liste[i]}
 /* bir tarifin alınacakları: malzemeler, süsler ve buz; evde yapılanın malzemesi de eklenir */
-const alinacak=k=>[...new Set([...k.mal.map(m=>A.ES[m[0]]),...(A.SUS[k.id]||[]),'buz'].filter(Boolean).flatMap(i=>[i,...(A.EV[i]||[])]))];
+const alinacak=k=>[...new Set([...k.mal.map(m=>A.ES[m[0]]),...(A.SUS[k.id]||[]),k.adim.some(a=>a.op=='ice')&&'buz'].filter(Boolean).flatMap(i=>[i,...(A.EV[i]||[])]))];
 const turAd=i=>c2(A.TUR.find(t=>t.id==U[i].tur).ad);
 const bilgi=id=>{const u=U[id],v=c2(u.yer),s=[[y('Nereden','Where'),v&&(u.tur=='ev'?v:`${turAd(id)}. ${v}`)],[y('Etikette ara','Look for on the label'),u.marka],[y('Seçerken','When choosing'),u.sec],[y('Bulamazsan','If you can’t find it'),u.yoksa],[y('Evde yap','Make it at home'),u.ev],[y('Saklarken','Storing it'),u.sakla]].filter(x=>x[1]);return`<div class="bil"><p>${c2(u.nedir)}</p><dl>${s.map(x=>`<div><dt>${x[0]}</dt><dd>${c2(x[1])}</dd></div>`).join('')}</dl></div>`};
 const kaydet=()=>{depo.yaz('kokteyl-liste',liste);const n=Object.values(liste).filter(x=>!x.ok).length;$('adet').hidden=!n;$('adet').textContent=n;$('adet').setAttribute('aria-label',y(`${n} alınacak`,`${n} to buy`))};
@@ -123,13 +123,13 @@ const paylas=async()=>{const kalan=Object.keys(liste).filter(i=>!liste[i].ok);if
 /* ───────── Tarif ───────── */
 let S=null,ipucuS=0;const YAN=matchMedia('(min-width:900px),(orientation:landscape) and (max-height:520px)');
 $('geri').innerHTML=I.geri;
-const alkol=k=>{let a=0,v=0;k.mal.forEach(m=>{/* ezilen misket limonu ~25 ml su bırakır */const h=m[3]=='dilim'?25*m[1]:S3.hac(m);a+=h*m[5]/100;v+=h});return Math.round(a/(v*(k.y=='bardak'?1.1:1.22))*100)};
+const alkol=k=>{let a=0,v=0;const suz=k.adim.some(x=>x.op=='strain')&&k.y!='ocak';k.mal.forEach((m,i)=>{/* bardağı kokulandırıp dökülen absent ile ayrı bardakta gelen şarap sayılmaz */if(/dökülür|ayrı bardakta/.test(m[6]||''))return;/* ezilen misket limonu ~25 ml su bırakır */const h=m[3]=='dilim'?25*m[1]:S3.hac(m);a+=h*m[5]/100;v+=h*(suz?k.adim.some(x=>x.to=='s'&&x.i?.includes(i))?1.22:1:k.adim.some(x=>x.op=='ice')?1.1:1)});return Math.round(a/v*100)};
 /* düğme kapanırken odak kaybolmasın */
 const kapat=(b,k,y)=>{const o=k&&document.activeElement==b;if(!k)b.disabled=false;if(o)y.focus({preventScroll:true});b.disabled=k};
 const malz=()=>{const n=D.kisi;$('mal').querySelectorAll('.mk').forEach((b,i)=>{const m=S.mal[i];b.textContent=m[1]==null&&n>1?y('kişi başı '+m[2],S3.mik(m)+' each'):S3.mik(m,n)});
  $('kisi').textContent=y(`${n} kişi`,n>1?`${n} people`:'1 person');kapat($('az'),n<=1,$('cok'));kapat($('cok'),n>=6,$('az'));
- oyn.kisi(S.y=='bardak'?1:Math.min(n,2));
- $('not').textContent=[S.yan?S.yan+'.':'',S.y=='bardak'?n>1?y(`Liste ${n} kişinin toplamıdır. Her bardağa animasyondaki bir kişilik ölçüyü koy.`,`The list is the total for ${n} people. Put the single-serving amount from the animation in each glass.`):'':n>2?y(`${S.y=='shaker'?'Shaker’a':'Karıştırma bardağına'} bir seferde en çok 2 kişilik sığar; ${Math.ceil(n/2)} seferde yap. Animasyon 2 kişilik ölçüyü gösterir.`,`The ${S.y=='shaker'?'shaker':'mixing glass'} holds 2 servings at most, so make it in ${Math.ceil(n/2)} rounds. The animation shows amounts for 2.`):''].filter(Boolean).join(' ')};
+ oyn.kisi(S.y=='bardak'?1:S.y=='ocak'?n:Math.min(n,2));
+ $('not').textContent=[S.yan?S.yan+'.':'',S.id=='sangria'&&n>1?y(`Liste ${n} kişinin toplamıdır. Hepsini sürahide karıştır, sodayı bardakta ekle.`,`The list is the total for ${n} people. Mix it all in a jug and add the soda in the glass.`):S.y=='bardak'?n>1?y(`Liste ${n} kişinin toplamıdır. Her bardağa animasyondaki bir kişilik ölçüyü koy.`,`The list is the total for ${n} people. Put the single-serving amount from the animation in each glass.`):'':n>2&&S.y!='ocak'?y(`${{shaker:'Shaker’a',blender:'Blender’a'}[S.y]||'Karıştırma bardağına'} bir seferde en çok 2 kişilik sığar; ${Math.ceil(n/2)} seferde yap. Animasyon 2 kişilik ölçüyü gösterir.`,`The ${{shaker:'shaker',blender:'blender'}[S.y]||'mixing glass'} holds 2 servings at most, so make it in ${Math.ceil(n/2)} rounds. The animation shows amounts for 2.`):''].filter(Boolean).join(' ')};
 const panel=()=>{const L=S.adim.length,b=oyn.i>=L-1&&oyn.t>=1,h=oyn.duz;$('oynat').hidden=$('ayar').hidden=h;$('oynat').innerHTML=oyn.oto?I.dur+y('Duraklat','Pause'):b?I.tekrar+y('Baştan','Replay'):I.oyna+y('İzle','Play');kapat($('geri'),oyn.i==0,$('ileri'));$('ileri').textContent=oyn.i>=L-1?y('Son adım','Last step'):y('Sonraki adım','Next step');kapat($('ileri'),oyn.i>=L-1,h?$('geri'):$('oynat'))};
 const adimSec=(i,t)=>{const a=S.adim[i];if(i)$('ipucu').hidden=true;$('say').innerHTML=`<b>${i+1}. ${a.t}</b>${a.d||''}`;
  [...$('adimlar').children].forEach((l,j)=>j==i?l.firstChild.setAttribute('aria-current','step'):l.firstChild.removeAttribute('aria-current'));
@@ -141,7 +141,7 @@ const ac=(k,adim,oto)=>{S=k;$('sahne').style.setProperty('--c',k.c);$('ustAd').t
  $('metin').innerHTML=`<header><h1 id="ad" tabindex="-1">${k.ad}</h1><p class="lead">${k.ne}</p><dl class="meta"><div><dt>${y('Yöntem','Method')}</dt><dd>${YON[k.y][0]}</dd></div><div><dt>${y('Bardak','Glass')}</dt><dd>${DIL.bar(k.bar,G[k.bar].ad)}</dd></div><div><dt>${y('Alkol','Alcohol')}</dt><dd>${al<11?y('Hafif','Light'):al<20?y('Orta','Medium'):y('Sert','Strong')}, ${y(`yaklaşık %${al}`,`about ${al}%`)}</dd></div></dl></header>
  <section aria-labelledby="mb"><div class="hd"><h2 id="mb">${y('Malzemeler','Ingredients')}</h2><div class="kisi"><button type="button" id="az" aria-label="${y('Kişi azalt','Fewer people')}">−</button><output id="kisi"></output><button type="button" id="cok" aria-label="${y('Kişi artır','More people')}">+</button></div></div><p class="note bas">${y('Nereden alacağını görmek için malzemeye dokun.','Tap an ingredient to see where to buy it.')}</p><ul class="mal" id="mal">${k.mal.map(m=>{const id=A.ES[m[0]],s=`<i style="background:${m[4]}"></i><span>${DIL.mal(m[0])}${m[6]?`<small>${DIL.not(m[6])}</small>`:''}</span><b class="mk"></b>`;return id?`<li><details><summary>${s}${OK}</summary>${bilgi(id)}</details></li>`:`<li class="duz">${s}</li>`}).join('')}</ul><p class="note" id="not"></p><div id="ekleYer" aria-live="polite"></div></section>
  <section aria-labelledby="yb"><div class="hd"><h2 id="yb">${y('Yapılışı','Steps')}</h2></div><ol class="adim" id="adimlar">${k.adim.map((a,i)=>`<li><button type="button" data-i="${i}"><i>${i+1}</i><span>${a.t}</span></button></li>`).join('')}</ol></section>
- <section class="puf"><div><h3>${y('Püf noktası','Good to know')}</h3><p>${k.puf}</p></div><div><h3>${y('Evde yoksa','Don’t have it?')}</h3><p>${k.yoksa}</p></div></section>
+ <section class="puf"><div><h3>${y('Püf noktası','Good to know')}</h3><p>${k.puf}</p></div><div><h3>${y('Evde yoksa','Don’t have it?')}</h3><p>${k.yoksa}</p></div><div><h3>${y('Ölçü nereden?','Where the amounts come from')}</h3><p>${y(`${k.kay[0]} ayrı kaynağa bakıldı, en çok kullanılan ölçü alındı. ${k.kay[1]}`,`We compared ${k.kay[0]} separate sources and used the most common amounts. ${k.kay[2]}`)}</p></div></section>
  <a class="sonra alan" style="--c:${n.c}" href="#${n.id}"><img src="gorsel/${n.id}.webp" alt="" width="104" height="112"><span>${y('Sıradaki tarif','Next recipe')}<b>${n.ad}</b></span></a>`;
  $('seg').innerHTML=k.adim.map(()=>'<i></i>').join('');
  const kisi=d=>{D.kisi+=d;malz()};$('az').onclick=()=>kisi(-1);$('cok').onclick=()=>kisi(1);
@@ -156,7 +156,7 @@ addEventListener('keydown',e=>{if($('detay').hidden||e.altKey||e.ctrlKey||e.meta
 
 /* ───────── Giriş vitrini ───────── */
 const tema=c=>document.querySelector('meta[name=theme-color]').content=c;
-const VIT=['margarita','mojito','espresso-martini','negroni','aperol-spritz','clover-club'].map(i=>K.find(k=>k.id==i));let vi=0,elle=false;
+const VIT=['margarita','espresso-martini','irish-coffee','mojito','pisco-sour','negroni','raki','aperol-spritz','bloody-mary','clover-club'].filter(i=>K.some(k=>k.id==i)).map(i=>K.find(k=>k.id==i));let vi=0,elle=false;
 const vCb=(w,i)=>{const k=VIT[vi];if(w=='i')$('vAdim').textContent=k.adim[i].t;if(w=='son'&&!elle){vi=(vi+1)%VIT.length;vitrin();return}if(w!='t'){$('vDur').hidden=oyn.duz;$('vDur').innerHTML=oyn.oto?I.dur:I.oyna;$('vDur').setAttribute('aria-label',oyn.oto?y('Animasyonu duraklat','Pause animation'):y('Animasyonu oynat','Play animation'))}};
 /* vitrin en hareketli yerden başlar: shaker'lılarda sallama, ötekilerde ilk ölçü */
 const basi=k=>Math.max(0,k.adim.map(a=>a.op).lastIndexOf('shake'),k.y=='shaker'?0:k.adim.findIndex(a=>a.op=='pour'));
@@ -202,3 +202,4 @@ if(hot?.ready)hot.ready(basla);else basla(hot?.data);
 /* ana ekrana eklendiğinde çevrimdışı da açılsın */
 if('serviceWorker'in navigator&&location.protocol=='https:'&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+(self.PARCA=self.PARCA||[]).push(4);
